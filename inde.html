@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EBENÉZER PRO MAX</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+
+body{background:#eef1f7;padding-bottom:100px}
+
+header{
+background:linear-gradient(145deg,#0B2B5E,#123b7a);
+color:#fff;
+padding:25px;
+text-align:center;
+border-radius:0 0 30px 30px;
+}
+
+.container{padding:15px}
+
+.card{
+background:#fff;
+padding:20px;
+border-radius:20px;
+margin-top:15px;
+box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+
+.hidden{display:none}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:8px;
+border-radius:10px;
+border:none;
+background:#f1f3f6;
+}
+
+/* Botões com nova cor — degradê azul-violeta */
+.btn{
+margin-top:10px;
+padding:12px;
+border:none;
+border-radius:12px;
+background: linear-gradient(145deg, #2a3f6e, #1b2f54);
+color:#fff;
+font-weight:600;
+cursor:pointer;
+box-shadow:0 6px 12px rgba(26, 45, 80, 0.25);
+transition: all 0.2s ease;
+border: 1px solid rgba(255,255,255,0.1);
+}
+
+.btn:hover {
+background: linear-gradient(145deg, #345183, #233b64);
+transform: translateY(-2px);
+box-shadow:0 12px 20px rgba(26, 45, 80, 0.3);
+}
+
+.btn:active {
+transform: translateY(1px);
+box-shadow:0 4px 8px rgba(0,0,0,0.2);
+}
+
+.menu{
+position:fixed;
+bottom:0;
+width:100%;
+display:flex;
+justify-content:space-around;
+background:#fff;
+padding:10px;
+box-shadow:0 -5px 15px rgba(0,0,0,.2);
+z-index:10;
+}
+
+.menu button{
+background:none;
+border:none;
+font-size:12px;
+display:flex;
+flex-direction:column;
+align-items:center;
+color:#0B2B5E;
+}
+
+.menu i{font-size:18px}
+
+/* ÍCONES 3D (versão original) */
+.menu button i {
+  text-shadow: 0 1px 0 #b0b7c3, 0 2px 0 #9aa3b0, 0 3px 0 #7e8a9a, 0 4px 2px rgba(0,0,0,0.15), 0 6px 8px rgba(0,0,0,0.1);
+  transform: perspective(500px) rotateX(2deg);
+  display: inline-block;
+  transition: all 0.12s ease-out;
+}
+.menu button:active i {
+  transform: perspective(500px) rotateX(0deg) translateY(3px);
+  text-shadow: 0 1px 0 #b0b7c3, 0 2px 2px rgba(0,0,0,0.1);
+}
+
+li{
+background:#f1f3f6;
+padding:10px;
+border-radius:10px;
+margin-top:5px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+li img{
+width:45px;
+height:45px;
+border-radius:50%;
+object-fit:cover;
+}
+
+.toast{
+position:fixed;
+bottom:110px;
+left:50%;
+transform:translateX(-50%);
+padding:12px 18px;
+border-radius:12px;
+font-weight:600;
+color:#fff;
+opacity:0;
+transition:0.3s;
+z-index:20;
+}
+
+.toast.show{opacity:1}
+.toast.blue{background:#0B2B5E}
+.toast.red{background:#c0392b}
+
+/* Cores para resumo */
+.entrada-texto { color: #b8860b; font-weight: 700; }
+.saida-texto { color: #c0392b; font-weight: 700; }
+.saldo-positivo { color: #27ae60; font-weight: 700; }
+.saldo-negativo { color: #c0392b; font-weight: 700; }
+
+.resumo-bloco {
+  background: #f8faff;
+  padding: 15px;
+  border-radius: 16px;
+  margin-top: 15px;
+}
+.resumo-linha {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+/* Botão de excluir nas listas (mantido apenas para membros) */
+.btn-excluir {
+  background: none;
+  border: none;
+  color: #c0392b;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* Contador de caracteres */
+.contador {
+  font-size: 12px;
+  color: #666;
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* Contador de membros */
+.contador-membros {
+  font-size: 14px;
+  color: #0B2B5E;
+  background: #eef1f7;
+  padding: 5px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-top: 5px;
+  font-weight: 600;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>EBENÉZER PRO MAX</h2>
+<p>Sistema Igreja Inteligente</p>
+</header>
+
+<div class="container">
+
+<!-- MEMBROS -->
+<div id="membros" class="card">
+<h3>Cadastro de Membros</h3>
+
+<input type="file" id="foto" accept="image/*">
+
+<input id="nome" placeholder="Nome *" required>
+
+<select id="cargo">
+<option value="">Selecione o cargo *</option>
+<option>Auxiliar</option>
+<option>Obreiro</option>
+<option>Diácono</option>
+<option>Presbítero</option>
+<option>Pastor</option>
+<option>Zelador</option>
+</select>
+
+<select id="estadoCivil">
+<option value="">Selecione o estado civil *</option>
+<option>Solteiro(a)</option>
+<option>Casado(a)</option>
+<option>Divorciado(a)</option>
+<option>Viúvo(a)</option>
+</select>
+
+<input id="cpf" placeholder="CPF * (ex: 000.000.000-00)">
+<input id="telefone" placeholder="Telefone * (ex: (11) 99999-9999)">
+
+<button class="btn" onclick="salvarMembro()">
+<i class="fas fa-save"></i> Salvar Membro
+</button>
+</div>
+
+<!-- LISTA -->
+<div id="lista" class="card hidden">
+<h3>Lista de Membros</h3>
+<div id="contadorMembros" class="contador-membros">
+  <i class="fas fa-users"></i> Total: 0 membros
+</div>
+<ul id="listaTodosMembros"></ul>
+</div>
+
+<!-- DÍZIMOS -->
+<div id="dizimos" class="card hidden">
+<h3>Dízimos</h3>
+<input id="valorD" type="text" placeholder="Valor (R$)">
+<input id="dataD" type="date">
+<button class="btn" onclick="salvarDizimo()">
+<i class="fas fa-save"></i> Salvar Dízimo
+</button>
+<ul id="listaDizimos"></ul>
+</div>
+
+<!-- OFERTAS -->
+<div id="ofertas" class="card hidden">
+<h3>Ofertas</h3>
+<input id="valorO" type="text" placeholder="Valor (R$)">
+<input id="dataO" type="date">
+<button class="btn" onclick="salvarOferta()">
+<i class="fas fa-save"></i> Salvar Oferta
+</button>
+<ul id="listaOfertas"></ul>
+</div>
+
+<!-- SAÍDAS (DESPESAS) -->
+<div id="saidas" class="card hidden">
+<h3><i class="fas fa-arrow-down" style="color:#c0392b;"></i> Saídas / Despesas</h3>
+<input id="valorS" type="text" placeholder="Valor (R$)">
+<input id="dataS" type="date">
+<div style="position:relative;">
+  <input id="descricaoS" placeholder="Descrição (ex: Luz, Água, Material)" maxlength="43">
+  <div class="contador" id="contadorDescricao">43 caracteres restantes</div>
+</div>
+<button class="btn" onclick="salvarSaida()">
+<i class="fas fa-save"></i> Salvar Saída
+</button>
+<ul id="listaSaidas"></ul>
+</div>
+
+<!-- RESUMO -->
+<div id="resumo" class="card hidden">
+<h3><i class="fas fa-chart-pie"></i> Resumo Financeiro</h3>
+<div id="resumoConteudo"></div>
+</div>
+
+</div>
+
+<!-- MENU -->
+<div class="menu">
+<button onclick="trocar('membros')"><i class="fas fa-user-plus"></i>Membros</button>
+<button onclick="trocar('lista')"><i class="fas fa-users"></i>Lista</button>
+<button onclick="trocar('dizimos')"><i class="fas fa-coins"></i>Dízimos</button>
+<button onclick="trocar('ofertas')"><i class="fas fa-gift"></i>Ofertas</button>
+<button onclick="trocar('saidas')"><i class="fas fa-arrow-down"></i>Saídas</button>
+<button onclick="trocar('resumo'); atualizarResumo();"><i class="fas fa-chart-line"></i>Resumo</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+
+// ========== MÁSCARAS ==========
+const telefoneInput = document.getElementById('telefone');
+telefoneInput.addEventListener('input', function(e) {
+  let valor = e.target.value.replace(/[^\d\+\-\(\)\s]/g, '');
+  let numeros = valor.replace(/\D/g, '').slice(0,11);
+  let formatado = '';
+  if (numeros.length > 0) formatado = '(' + numeros.substring(0,2);
+  if (numeros.length > 2) formatado += ') ' + numeros.substring(2,7);
+  if (numeros.length > 7) formatado += '-' + numeros.substring(7,11);
+  e.target.value = formatado;
+});
+telefoneInput.addEventListener('paste', (e) => {
+  e.preventDefault();
+  let texto = (e.clipboardData || window.clipboardData).getData('text').replace(/[^\d\+\-\(\)\s]/g, '');
+  document.execCommand('insertText', false, texto);
+  telefoneInput.dispatchEvent(new Event('input'));
+});
+
+const cpfInput = document.getElementById('cpf');
+cpfInput.addEventListener('input', function(e) {
+  let numeros = e.target.value.replace(/\D/g, '').slice(0,11);
+  let formatado = '';
+  if (numeros.length > 0) formatado = numeros.substring(0,3);
+  if (numeros.length > 3) formatado += '.' + numeros.substring(3,6);
+  if (numeros.length > 6) formatado += '.' + numeros.substring(6,9);
+  if (numeros.length > 9) formatado += '-' + numeros.substring(9,11);
+  e.target.value = formatado;
+});
+cpfInput.addEventListener('paste', (e) => {
+  e.preventDefault();
+  let texto = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+  document.execCommand('insertText', false, texto);
+  cpfInput.dispatchEvent(new Event('input'));
+});
+
+function aplicarMascaraMonetaria(input) {
+  input.addEventListener('input', function(e) {
+    let numeros = e.target.value.replace(/\D/g, '');
+    if (numeros === '') { e.target.value = ''; return; }
+    let centavos = parseInt(numeros, 10);
+    e.target.value = (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  });
+  input.addEventListener('paste', function(e) {
+    e.preventDefault();
+    let texto = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+    document.execCommand('insertText', false, texto);
+    input.dispatchEvent(new Event('input'));
+  });
+}
+
+const valorDInput = document.getElementById('valorD');
+const valorOInput = document.getElementById('valorO');
+const valorSInput = document.getElementById('valorS');
+aplicarMascaraMonetaria(valorDInput);
+aplicarMascaraMonetaria(valorOInput);
+aplicarMascaraMonetaria(valorSInput);
+
+// ========== CONTADOR DE DESCRIÇÃO (43 caracteres) ==========
+const descricaoInput = document.getElementById('descricaoS');
+const contador = document.getElementById('contadorDescricao');
+
+descricaoInput.addEventListener('input', function() {
+  const restante = 43 - this.value.length;
+  contador.textContent = `${restante} caracteres restantes`;
+});
+
+// ========== DADOS ==========
+let membros = JSON.parse(localStorage.getItem('membros')) || [];
+let dizimos = JSON.parse(localStorage.getItem('dizimos')) || [];
+let ofertas = JSON.parse(localStorage.getItem('ofertas')) || [];
+let saidas = JSON.parse(localStorage.getItem('saidas')) || [];
+
+function salvar(){
+  localStorage.setItem('membros',JSON.stringify(membros));
+  localStorage.setItem('dizimos',JSON.stringify(dizimos));
+  localStorage.setItem('ofertas',JSON.stringify(ofertas));
+  localStorage.setItem('saidas',JSON.stringify(saidas));
+  render();
+}
+
+function trocar(id){
+  document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  if (id === 'resumo') atualizarResumo();
+}
+
+function toast(msg, isError = false){
+  let t=document.getElementById("toast");
+  t.innerText=msg;
+  t.className="toast show " + (isError ? "red" : "blue");
+  setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+// ========== VALIDAÇÃO DE CAMPOS OBRIGATÓRIOS ==========
+function validarMembro() {
+  const nome = document.getElementById('nome').value.trim();
+  const cargo = document.getElementById('cargo').value;
+  const estadoCivil = document.getElementById('estadoCivil').value;
+  const cpf = document.getElementById('cpf').value.trim();
+  const telefone = document.getElementById('telefone').value.trim();
+
+  if (!nome) {
+    toast("❌ Nome é obrigatório!", true);
+    return false;
+  }
+  if (!cargo) {
+    toast("❌ Selecione o cargo!", true);
+    return false;
+  }
+  if (!estadoCivil) {
+    toast("❌ Selecione o estado civil!", true);
+    return false;
+  }
+  if (!cpf) {
+    toast("❌ CPF é obrigatório!", true);
+    return false;
+  }
+  // Verifica se CPF tem 11 dígitos
+  if (cpf.replace(/\D/g, '').length !== 11) {
+    toast("❌ CPF inválido! Digite 11 números.", true);
+    return false;
+  }
+  if (!telefone) {
+    toast("❌ Telefone é obrigatório!", true);
+    return false;
+  }
+  const numTel = telefone.replace(/\D/g, '');
+  if (numTel.length < 10 || numTel.length > 11) {
+    toast("❌ Telefone inválido! Use DDD + número.", true);
+    return false;
+  }
+  return true;
+}
+
+// ========== MEMBROS ==========
+function salvarMembro(){
+  if (!validarMembro()) return;
+
+  let file=foto.files[0];
+  let reader=new FileReader();
+  reader.onload=function(){
+    membros.push({
+      foto:reader.result||"",
+      nome:document.getElementById('nome').value.trim(),
+      cargo:document.getElementById('cargo').value,
+      estadoCivil:document.getElementById('estadoCivil').value,
+      cpf:document.getElementById('cpf').value,
+      telefone:document.getElementById('telefone').value
+    });
+    // Limpa campos
+    document.getElementById('foto').value = "";
+    document.getElementById('nome').value = "";
+    document.getElementById('cpf').value = "";
+    document.getElementById('telefone').value = "";
+    document.getElementById('cargo').selectedIndex = 0;
+    document.getElementById('estadoCivil').selectedIndex = 0;
+    salvar();
+    toast("✅ Membro salvo com sucesso!");
+  }
+  if(file) reader.readAsDataURL(file); 
+  else {
+    reader.onload();
+  }
+}
+
+function excluirLista(i){ 
+  if(confirm("Deseja excluir este membro?")){ 
+    membros.splice(i,1); 
+    salvar(); 
+    toast("Membro excluído"); 
+  } 
+}
+
+function editarLista(i){
+  let m=membros[i];
+  document.getElementById('nome').value = m.nome;
+  document.getElementById('cargo').value = m.cargo;
+  document.getElementById('estadoCivil').value = m.estadoCivil;
+  document.getElementById('cpf').value = m.cpf;
+  document.getElementById('telefone').value = m.telefone;
+  cpfInput.dispatchEvent(new Event('input'));
+  telefoneInput.dispatchEvent(new Event('input'));
+  
+  membros.splice(i,1); 
+  salvar(); 
+  trocar('membros');
+}
+
+// ========== DÍZIMOS ==========
+function salvarDizimo(){ salvarFinanca('dizimo'); }
+function excluirDizimo(i){ 
+  if(confirm("Excluir este dízimo?")){ 
+    dizimos.splice(i,1); 
+    salvar(); 
+    toast("Dízimo excluído"); 
+  } 
+}
+function editarDizimo(i){
+  let d = dizimos[i];
+  valorDInput.value = d.valorFormatado; dataD.value = d.data;
+  dizimos.splice(i,1); salvar(); trocar('dizimos');
+}
+
+// ========== OFERTAS ==========
+function salvarOferta(){ salvarFinanca('oferta'); }
+function excluirOferta(i){ 
+  if(confirm("Excluir esta oferta?")){ 
+    ofertas.splice(i,1); 
+    salvar(); 
+    toast("Oferta excluída"); 
+  } 
+}
+function editarOferta(i){
+  let o = ofertas[i];
+  valorOInput.value = o.valorFormatado; dataO.value = o.data;
+  ofertas.splice(i,1); salvar(); trocar('ofertas');
+}
+
+// ========== SAÍDAS ==========
+function salvarSaida(){
+  let valorStr = valorSInput.value;
+  let data = dataS.value;
+  let desc = descricaoS.value.trim() || "Despesa";
+  if (!data) { toast("Preencha a data!", true); return; }
+  let numeros = valorStr.replace(/\D/g, '');
+  if (numeros === '') { toast("Informe um valor!", true); return; }
+  let valor = parseFloat(numeros) / 100;
+  if (valor <= 0) { toast("Valor maior que zero!", true); return; }
+
+  saidas.push({
+    valor: valor,
+    data: data,
+    descricao: desc.substring(0,43),
+    valorFormatado: valorStr
+  });
+  valorSInput.value = ''; dataS.value = ''; descricaoS.value = '';
+  contador.textContent = '43 caracteres restantes';
+  salvar();
+  toast("Saída registrada!");
+}
+function excluirSaida(i){ if(confirm("Excluir saída?")){ saidas.splice(i,1); salvar(); toast("Excluído"); } }
+function editarSaida(i){
+  let s = saidas[i];
+  valorSInput.value = s.valorFormatado; dataS.value = s.data; descricaoS.value = s.descricao;
+  contador.textContent = `${43 - s.descricao.length} caracteres restantes`;
+  saidas.splice(i,1); salvar(); trocar('saidas');
+}
+
+function salvarFinanca(tipo){
+  let input = tipo==='dizimo'? valorDInput : valorOInput;
+  let dataInput = tipo==='dizimo'? dataD : dataO;
+  let arr = tipo==='dizimo'? dizimos : ofertas;
+  let valorStr = input.value;
+  let data = dataInput.value;
+  if (!data) { toast("Preencha a data!", true); return; }
+  let numeros = valorStr.replace(/\D/g, '');
+  if (numeros === '') { toast("Informe um valor!", true); return; }
+  let valor = parseFloat(numeros) / 100;
+  if (valor <= 0) { toast("Valor maior que zero!", true); return; }
+
+  arr.push({ valor, data, valorFormatado: valorStr });
+  input.value = ''; dataInput.value = '';
+  salvar();
+  toast(tipo==='dizimo'? "Dízimo salvo!" : "Oferta salva!");
+}
+
+// ========== RENDER LISTAS ==========
+function render(){
+  // Atualiza contador de membros
+  const contadorMembros = document.getElementById('contadorMembros');
+  contadorMembros.innerHTML = `<i class="fas fa-users"></i> Total: ${membros.length} membro${membros.length !== 1 ? 's' : ''}`;
+
+  // Membros
+  listaTodosMembros.innerHTML = membros.map((m,i)=>`
+    <li>
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="${m.foto||'https://via.placeholder.com/45'}">
+        <div><b>${m.nome}</b><br>${m.cargo}</div>
+      </div>
+      <div>
+        <button onclick="editarLista(${i})">Editar</button>
+        <button onclick="excluirLista(${i})">Excluir</button>
+      </div>
+    </li>`).join('');
+
+  // Dízimos - sem botões
+  document.getElementById('listaDizimos').innerHTML = dizimos.map((d,i)=>`
+    <li>
+      <div><b>${d.valorFormatado}</b><br><small>${d.data.split('-').reverse().join('/')}</small></div>
+    </li>`).join('');
+
+  // Ofertas - sem botões
+  document.getElementById('listaOfertas').innerHTML = ofertas.map((o,i)=>`
+    <li>
+      <div><b>${o.valorFormatado}</b><br><small>${o.data.split('-').reverse().join('/')}</small></div>
+    </li>`).join('');
+
+  // Saídas - sem botões
+  document.getElementById('listaSaidas').innerHTML = saidas.map((s,i)=>`
+    <li>
+      <div>
+        <b style="color:#c0392b;">${s.valorFormatado}</b><br>
+        <small>${s.data.split('-').reverse().join('/')} - ${s.descricao}</small>
+      </div>
+    </li>`).join('');
+}
+
+// ========== RESUMO FINANCEIRO ==========
+function atualizarResumo(){
+  const hoje = new Date();
+  const anoAtual = hoje.getFullYear();
+  const mesAtual = hoje.getMonth() + 1;
+
+  function filtrarPorPeriodo(arr, tipo) {
+    return arr.filter(item => {
+      let d = item.data.split('-');
+      let ano = parseInt(d[0]), mes = parseInt(d[1]), dia = parseInt(d[2]);
+      if (tipo === 'mes') return ano === anoAtual && mes === mesAtual;
+      if (tipo === 'ano') return ano === anoAtual;
+    }).reduce((soma, i) => soma + i.valor, 0);
+  }
+
+  let entradasMes = filtrarPorPeriodo(dizimos, 'mes') + filtrarPorPeriodo(ofertas, 'mes');
+  let entradasAno = filtrarPorPeriodo(dizimos, 'ano') + filtrarPorPeriodo(ofertas, 'ano');
+
+  let saidasMes = filtrarPorPeriodo(saidas, 'mes');
+  let saidasAno = filtrarPorPeriodo(saidas, 'ano');
+
+  let saldoMes = entradasMes - saidasMes;
+  let saldoAno = entradasAno - saidasAno;
+
+  function formatar(valor) {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  document.getElementById('resumoConteudo').innerHTML = `
+    <div class="resumo-bloco">
+      <h4>📆 Mês atual (${mesAtual}/${anoAtual})</h4>
+      <div class="resumo-linha"><span>💰 Entradas:</span> <span class="entrada-texto">${formatar(entradasMes)}</span></div>
+      <div class="resumo-linha"><span>📤 Saídas:</span> <span class="saida-texto">${formatar(saidasMes)}</span></div>
+      <div class="resumo-linha"><span>⚖️ Saldo:</span> <span class="${saldoMes >=0 ? 'saldo-positivo' : 'saldo-negativo'}">${formatar(saldoMes)}</span></div>
+    </div>
+    <div class="resumo-bloco">
+      <h4>📅 Ano ${anoAtual}</h4>
+      <div class="resumo-linha"><span>💰 Entradas:</span> <span class="entrada-texto">${formatar(entradasAno)}</span></div>
+      <div class="resumo-linha"><span>📤 Saídas:</span> <span class="saida-texto">${formatar(saidasAno)}</span></div>
+      <div class="resumo-linha"><span>⚖️ Saldo:</span> <span class="${saldoAno >=0 ? 'saldo-positivo' : 'saldo-negativo'}">${formatar(saldoAno)}</span></div>
+    </div>
+  `;
+}
+
+window.onload=render;
+
+</script>
+
+</body>
+</html>
